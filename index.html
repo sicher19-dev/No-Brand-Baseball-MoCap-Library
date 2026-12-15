@@ -236,7 +236,7 @@
     <span>Notes saved in this browser · Export for a shareable backup · No Brand Baseball Analytics</span>
   </footer>
 </div>
-<script src="data.js"></script>
+<script>/* always fetch the current roster — GitHub Pages otherwise caches data.js for 10 min */document.write('<script src="data.js?v='+Date.now()+'"><\/script>');</script>
 <script>
 const D = window.NB_DATA;
 const PLAYERS = D.players;
