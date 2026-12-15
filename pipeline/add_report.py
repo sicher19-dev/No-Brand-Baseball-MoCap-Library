@@ -140,15 +140,26 @@ def upload_release(rid, info, files):
     return base
 
 
+def nice_name(n):
+    """Qualisys often stores names in ALL CAPS; show them as written names."""
+    n = re.sub(r"\s+", " ", n or "").strip()
+    if not n.isupper():
+        return n
+    return " ".join(w if len(w) <= 2 else w[0] + w[1:].lower() for w in n.split(" "))
+
+
 def update_roster(team, name, rid, label):
     with open(ROSTER_FILE, encoding="utf-8") as f:
         d = json.load(f)
     key = re.sub(r"\s+", " ", name).strip().lower()
-    hit = next((e for e in d["roster"] if e["team"] == team and e["name"].strip().lower() == key), None)
+    same = [e for e in d["roster"] if e["name"].strip().lower() == key]
+    hit = next((e for e in same if e["team"] == team), None) or (same[0] if same else None)
     if hit:
         if rid not in hit["rids"]:
             hit["rids"].append(rid)
-        action = f"added session to existing player {hit['name']}"
+        action = f"added session to existing player {hit['name']} ({hit['team']})"
+        if hit["team"] != team:
+            action += f" — kept him in {hit['team']} rather than creating a second entry under {team}"
     else:
         d["roster"].append({"team": team, "name": name.strip(), "rids": [rid]})
         action = f"new player {name.strip()} in {team}"
@@ -201,7 +212,7 @@ def main():
         with open(rec_path, "w", encoding="utf-8") as f:
             json.dump(rec, f, ensure_ascii=False)
 
-    name = a.name.strip() or rec["player"]
+    name = nice_name(a.name) or nice_name(rec["player"])
     action = update_roster(a.team, name, rid, a.label.strip())
     log(f"[5/5] roster: {action}; rebuilding data.js …")
     subprocess.run([sys.executable, os.path.join(HERE, "build.py")], check=True)
