@@ -127,6 +127,37 @@
   ::-webkit-scrollbar-thumb{background:#1c2735;border-radius:8px}
   footer{flex-shrink:0;border-top:1px solid var(--line);padding:6px 20px;display:flex;gap:16px;align-items:center;font-size:10px;color:var(--ink-faint);letter-spacing:.04em;background:var(--panel-2)}
   .legend{font-size:10px;color:var(--ink-faint);font-family:var(--mono)}
+  /* add report */
+  .btn.primary{background:var(--accent);color:#101010;border-color:var(--accent);font-weight:700}
+  .btn.primary:hover{background:#f0c052;color:#101010}
+  .modal-bg{position:fixed;inset:0;background:rgba(3,6,10,.72);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+  .modal-bg.open{display:flex}
+  .modal{background:var(--panel);border:1px solid var(--line-2);border-radius:14px;width:min(560px,100%);box-shadow:0 30px 80px rgba(0,0,0,.6)}
+  .modal h2{margin:0;padding:16px 20px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);border-bottom:1px solid var(--line);display:flex;align-items:center}
+  .modal h2 .x{margin-left:auto;background:none;border:0;color:var(--ink-faint);font-size:18px;cursor:pointer;line-height:1}
+  .modal .frm{padding:16px 20px 20px;display:grid;gap:12px}
+  .fld{display:grid;gap:5px}
+  .fld label{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-faint)}
+  .fld input,.fld select{background:var(--panel-2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:13.5px;font-family:var(--sans);outline:none;width:100%}
+  .fld input:focus,.fld select:focus{border-color:var(--accent-2)}
+  .fld .hint{font-size:11px;color:var(--ink-faint)}
+  .fld2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:520px){.fld2{grid-template-columns:1fr}}
+  .frm .actions{display:flex;gap:10px;align-items:center;margin-top:4px}
+  .frm .err{color:var(--warn);font-size:12px}
+  .frm .okmsg{color:var(--good);font-size:12.5px;line-height:1.5}
+  .pending{position:fixed;right:18px;bottom:46px;z-index:40;display:grid;gap:8px;max-width:360px}
+  .pend{background:var(--panel);border:1px solid var(--line-2);border-left:3px solid var(--accent);border-radius:10px;padding:10px 13px;font-size:12.5px;box-shadow:0 12px 30px rgba(0,0,0,.45);display:flex;gap:10px;align-items:center}
+  .pend.live{border-left-color:var(--good)}
+  .pend.failed{border-left-color:var(--warn)}
+  .pend .who{font-weight:700}
+  .pend .st{color:var(--ink-dim);font-family:var(--mono);font-size:11px;margin-top:2px}
+  .pend .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex-shrink:0;animation:pulse 1.4s infinite}
+  .pend.live .dot{background:var(--good);animation:none}
+  .pend.failed .dot{background:var(--warn);animation:none}
+  .pend a{color:var(--accent-2);text-decoration:none}
+  .pend .dismiss{margin-left:auto;background:none;border:0;color:var(--ink-faint);cursor:pointer;font-size:15px}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
 </style>
 </head>
 <body>
@@ -145,7 +176,50 @@
     <button class="btn" id="exportBtn" title="Download a backup of all notes">Export notes</button>
     <button class="btn" id="importBtn" title="Load a notes backup">Import</button>
     <input type="file" id="importFile" accept="application/json" hidden>
+    <button class="btn primary" id="addBtn" title="Add a Qualisys report to the library">+ Add report</button>
   </header>
+  <div class="modal-bg" id="addModal">
+    <div class="modal">
+      <h2>Add a MoCap report <button class="x" id="addClose" title="Close">×</button></h2>
+      <form class="frm" id="addForm" autocomplete="off">
+        <div class="fld">
+          <label for="f_url">Qualisys report link</label>
+          <input id="f_url" type="url" placeholder="https://report.qualisys.com/r/XXXXXXXXX/details" required>
+          <span class="hint">Paste the share link from the Qualisys web report. Every pitch, every camera angle and the full report card are pulled in automatically.</span>
+        </div>
+        <div class="fld2">
+          <div class="fld">
+            <label for="f_team">Team group</label>
+            <select id="f_team"></select>
+          </div>
+          <div class="fld" id="f_newteam_wrap" style="display:none">
+            <label for="f_newteam">New group name</label>
+            <input id="f_newteam" type="text" placeholder="e.g. Vanderbilt">
+          </div>
+          <div class="fld">
+            <label for="f_name">Player name <span style="text-transform:none;letter-spacing:0">(optional)</span></label>
+            <input id="f_name" type="text" placeholder="as shown on the report">
+          </div>
+        </div>
+        <div class="fld2">
+          <div class="fld">
+            <label for="f_label">Session tag <span style="text-transform:none;letter-spacing:0">(optional)</span></label>
+            <input id="f_label" type="text" placeholder="e.g. In-season · PNC Park">
+          </div>
+          <div class="fld">
+            <label for="f_pass">No Brand passcode</label>
+            <input id="f_pass" type="password" required>
+          </div>
+        </div>
+        <div class="actions">
+          <button type="submit" class="btn primary" id="addSubmit">Add to library</button>
+          <span class="err" id="addErr"></span>
+          <span class="okmsg" id="addOk"></span>
+        </div>
+      </form>
+    </div>
+  </div>
+  <div class="pending" id="pending"></div>
   <div class="body">
     <aside id="sidebar">
       <div class="aside-head">
@@ -227,7 +301,8 @@ teamSel.value=state.team;
 teamSel.onchange=e=>{state.team=e.target.value;state.pi=firstPlayerOf(state.team);state.si=0;state.pitch=0;render();};
 
 function vsrc(session, pitchNum, angle){
-  return "videos/"+session.reportId+"/"+session.videoPrefix+"-"+pitchNum+"-"+angle+".mp4";
+  const base = session.videoBase || ("videos/"+session.reportId+"/");
+  return base+session.videoPrefix+"-"+pitchNum+"-"+angle+".mp4";
 }
 function anglesOf(p){ return (p.angleList&&p.angleList.length)?p.angleList:Array.from({length:p.angles||8},(_,i)=>i+1); }
 function fmt(m){ if(!m||m.v===null||m.v===undefined) return "—"; return (Math.round(m.v*10)/10); }
@@ -430,6 +505,79 @@ document.getElementById("exportBtn").onclick=()=>{const blob=new Blob([JSON.stri
 document.getElementById("importBtn").onclick=()=>document.getElementById("importFile").click();
 document.getElementById("importFile").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{NOTES=Object.assign(NOTES,JSON.parse(r.result));saveNotes(NOTES);render();}catch(err){alert("Could not read that notes file.");}};r.readAsText(f);};
 render();
+
+// ---------- add report ----------
+// The button hands the Qualisys link to a small relay, which starts the library's
+// build pipeline on GitHub. Set RELAY_URL once the relay is deployed (see SETUP.md).
+const RELAY_URL = "";
+const ACTIONS_URL = "https://github.com/sicher19-dev/No-Brand-Baseball-MoCap-Library/actions/workflows/add-report.yml";
+const PKEY = "nobrand_mocap_pending";
+const addModal=document.getElementById("addModal"), addForm=document.getElementById("addForm");
+const fTeam=document.getElementById("f_team"), fNewWrap=document.getElementById("f_newteam_wrap");
+const addErr=document.getElementById("addErr"), addOk=document.getElementById("addOk"), addSubmit=document.getElementById("addSubmit");
+fTeam.innerHTML=TEAMS.map(t=>'<option value="'+t+'">'+t+'</option>').join('')+'<option value="__new__">New group…</option>';
+fTeam.value=state.team;
+fTeam.onchange=()=>{fNewWrap.style.display=fTeam.value==="__new__"?"":"none";};
+function openAdd(){addErr.textContent="";addOk.textContent="";addForm.reset();fTeam.value=state.team;fNewWrap.style.display="none";addModal.classList.add("open");setTimeout(()=>document.getElementById("f_url").focus(),50);}
+function closeAdd(){addModal.classList.remove("open");}
+document.getElementById("addBtn").onclick=openAdd;
+document.getElementById("addClose").onclick=closeAdd;
+addModal.addEventListener("click",e=>{if(e.target===addModal)closeAdd();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&addModal.classList.contains("open"))closeAdd();});
+function ridOf(u){const m=/\/r\/([A-Za-z0-9_-]+)/.exec(u||"");return m?m[1]:null;}
+addForm.onsubmit=async e=>{
+  e.preventDefault(); addErr.textContent=""; addOk.textContent="";
+  const url=document.getElementById("f_url").value.trim();
+  const rid=ridOf(url);
+  if(!rid){addErr.textContent="That doesn't look like a Qualisys report link.";return;}
+  const team=(fTeam.value==="__new__"?document.getElementById("f_newteam").value:fTeam.value).trim();
+  if(!team){addErr.textContent="Give the new group a name.";return;}
+  if(PLAYERS.some(p=>p.sessions.some(s=>s.reportId===rid))){addErr.textContent="That report is already in the library.";return;}
+  if(!RELAY_URL){addErr.textContent="The upload relay isn't connected yet — see SETUP.md in the repo.";return;}
+  addSubmit.disabled=true; addSubmit.textContent="Sending…";
+  try{
+    const r=await fetch(RELAY_URL,{method:"POST",headers:{"content-type":"application/json"},
+      body:JSON.stringify({url,team,name:document.getElementById("f_name").value.trim(),label:document.getElementById("f_label").value.trim(),passcode:document.getElementById("f_pass").value})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok||!j.ok){addErr.textContent=j.error||("The relay said no ("+r.status+").");return;}
+    const who=document.getElementById("f_name").value.trim()||j.player||rid;
+    addPending({rid,who,team,t:Date.now()});
+    addOk.textContent="Queued. "+who+" usually shows up in the library in 4–6 minutes — you can close this and keep working.";
+    setTimeout(closeAdd,2500);
+  }catch(err){addErr.textContent="Couldn't reach the relay. Check your connection and try again.";}
+  finally{addSubmit.disabled=false; addSubmit.textContent="Add to library";}
+};
+// ---- progress tracking (per browser): poll data.js until the new report appears
+function loadPending(){try{return JSON.parse(localStorage.getItem(PKEY))||[];}catch(e){return[];}}
+function savePending(l){try{localStorage.setItem(PKEY,JSON.stringify(l));}catch(e){}}
+let PENDING=loadPending().filter(p=>Date.now()-p.t<6*3600e3);
+function addPending(p){PENDING=PENDING.filter(x=>x.rid!==p.rid).concat([p]);savePending(PENDING);renderPending();pollPending();}
+function renderPending(){
+  const box=document.getElementById("pending");
+  box.innerHTML=PENDING.map(p=>{
+    const mins=Math.max(0,Math.round((Date.now()-p.t)/60000));
+    const st=p.live?'Live — <a href="#" data-reload="1">reload to see it</a>':(p.failed?'Something went wrong — <a href="'+ACTIONS_URL+'" target="_blank" rel="noopener">see the log</a>':'Building… '+mins+' min · <a href="'+ACTIONS_URL+'" target="_blank" rel="noopener">progress</a>');
+    return '<div class="pend'+(p.live?" live":p.failed?" failed":"")+'"><span class="dot"></span><div><div class="who">'+p.who.replace(/</g,"&lt;")+' <span style="color:var(--ink-faint);font-weight:400">· '+p.team.replace(/</g,"&lt;")+'</span></div><div class="st">'+st+'</div></div><button class="dismiss" data-rid="'+p.rid+'" title="Dismiss">×</button></div>';
+  }).join("");
+  box.querySelectorAll(".dismiss").forEach(b=>b.onclick=()=>{PENDING=PENDING.filter(x=>x.rid!==b.dataset.rid);savePending(PENDING);renderPending();});
+  box.querySelectorAll("[data-reload]").forEach(a=>a.onclick=e=>{e.preventDefault();location.reload();});
+}
+let pollTimer=null;
+async function pollPending(){
+  clearTimeout(pollTimer);
+  const open=PENDING.filter(p=>!p.live&&!p.failed);
+  if(!open.length){renderPending();return;}
+  try{
+    const txt=await (await fetch("data.js?t="+Date.now(),{cache:"no-store"})).text();
+    let changed=false;
+    open.forEach(p=>{ if(txt.indexOf('"reportId": "'+p.rid+'"')>=0||txt.indexOf('"reportId":"'+p.rid+'"')>=0){p.live=true;changed=true;}
+      else if(Date.now()-p.t>40*60000){p.failed=true;changed=true;} });
+    if(changed)savePending(PENDING);
+  }catch(e){}
+  renderPending();
+  pollTimer=setTimeout(pollPending,30000);
+}
+renderPending(); pollPending();
 </script>
 </body>
 </html>
