@@ -339,15 +339,19 @@ function metricRow(key,label,at,H,AVG){
   }
   const unit=(m&&m.u)?m.u:"";
   const sd=(m&&m.sd!=null)?'<span class="sd"> ±'+m.sd+'</span>':"";
+  const nTag=(m&&m.n!=null&&m.nTotal!=null&&m.n<m.nTotal)?'<span class="sd" style="color:var(--warn)" title="Qualisys detected the needed event on only '+m.n+' of '+m.nTotal+' pitches"> '+m.n+'/'+m.nTotal+' p</span>':"";
   let delta="";
   if(v!=null&&avg!=null){const dv=Math.round((v-avg)*10)/10; delta='<span class="mdelta">'+(dv>=0?"+":"")+dv+' vs team</span>';}
   return '<div class="mrow"><div class="mname">'+label+' <small>'+at+'</small></div>'+
-    '<div class="mval">'+fmt(m)+(unit?('<span class="sd"> '+unit+'</span>'):'')+sd+'</div>'+
+    '<div class="mval">'+fmt(m)+(unit?('<span class="sd"> '+unit+'</span>'):'')+sd+nTag+'</div>'+
     (delta?'<div class="mname"></div><div class="mval">'+delta+'</div>':'')+
     bar+'</div>';
 }
-function metricCard(H,AVG,teamName){
+function metricCard(H,AVG,teamName,session){
+  const nTot=session&&session.pitches?session.pitches.length:null;
+  if(nTot){Object.keys(H).forEach(k=>{if(H[k]&&H[k].n!=null)H[k].nTotal=nTot;});}
   let h='<div class="card"><h3>Report Card <span class="r">mean ± SD · bar vs '+(teamName||'team')+' avg (tick)</span></h3><div class="metricsec">';
+  if(session&&session.partial&&session.partial.length){h+='<div class="secttl" style="color:var(--warn)">Partial session — Qualisys found the needed event on only some pitches for '+session.partial.length+' value'+(session.partial.length>1?'s':'')+' (marked with a pitch count)</div>';}
   METRIC_GROUPS.forEach(([title,rows])=>{
     h+='<div class="secttl">'+title+'</div>';
     rows.forEach(([k,l,at])=>h+=metricRow(k,l,at,H,AVG));
@@ -410,7 +414,7 @@ function renderLibrary(){
       '<div class="sess-tabs">'+tabs+'</div></div>'+
     '<div class="grid">'+
       '<div>'+videoCard(s,state.pitch,state.angle)+'</div>'+
-      '<div>'+metricCard(s.headline,avgFor(pteam),pteam)+seqCard(s)+
+      '<div>'+metricCard(s.headline,avgFor(pteam),pteam,s)+seqCard(s)+
         '<div class="card notes"><h3>Reconciliation Notes — '+p.name+' <span class="saved" id="savedTag">saved ✓</span></h3>'+
         '<textarea id="noteArea" placeholder="Running notes across '+p.name+"'s sessions — mechanical changes, cues, what to check next visit, how sessions reconcile…\">"+noteVal+'</textarea></div>'+
       '</div>'+
