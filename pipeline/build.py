@@ -62,6 +62,8 @@ def session_obj(rid, r, labels):
         "seqPeak": r["seqPeak"],
         "seqTime": r["seqTime"],
     }
+    if r.get("partial"):
+        s["partial"] = r["partial"]
     label = r.get("label") or labels.get(rid)
     if label:
         s["label"] = label

@@ -56,26 +56,34 @@ def _values(scalar, pitch_ids):
 
 
 def compute(data, pitch_ids):
-    """data: parsed data.gz.json; pitch_ids: set of measurement ids to include (all pitches with video)."""
+    """data: parsed data.gz.json; pitch_ids: set of measurement ids to include (all pitches with video).
+
+    Qualisys only writes a scalar for a pitch when its event (footstrike, MER, release…) was
+    detected, so a metric may rest on fewer pitches than the session has. Each headline entry
+    carries n = pitches behind it; a metric with no pitches at all is None (shown as "—").
+    Returns (headline, seqPeak, seqTime, partial) where partial lists metrics with n < total.
+    """
     idx = _index(data)
-    missing = []
+    total = len(pitch_ids)
+    partial = []
     headline = {}
     for key, (sid, mult, dec) in HEADLINE.items():
         sc = idx.get(sid)
         vals = _values(sc, pitch_ids) if sc else []
-        if len(vals) < 2:
-            missing.append(sid); headline[key] = None; continue
+        if not vals:
+            headline[key] = None; partial.append(f"{key} 0/{total}"); continue
         mu = st.mean(vals) * mult
-        sd = st.stdev(vals) * mult
+        sd = (st.stdev(vals) if len(vals) > 1 else 0.0) * mult
         r = (lambda x: int(round(x))) if dec == 0 else (lambda x: round(x, dec))
-        headline[key] = {"v": r(mu), "sd": r(sd), "u": UNITS.get(key, "°")}
+        headline[key] = {"v": r(mu), "sd": r(sd), "u": UNITS.get(key, "°"), "n": len(vals)}
+        if len(vals) < total:
+            partial.append(f"{key} {len(vals)}/{total}")
     peak, time = {}, {}
     for seg, sid in SEQ_PEAK.items():
         vals = _values(idx[sid], pitch_ids) if sid in idx else []
         if vals: peak[seg] = int(round(st.mean(vals)))
-        else: missing.append(sid)
+        if len(vals) < total: partial.append(f"seq {seg} peak {len(vals)}/{total}")
     for seg, sid in SEQ_TIME.items():
         vals = _values(idx[sid], pitch_ids) if sid in idx else []
         if vals: time[seg] = int(round(st.mean(vals) * 1000))
-        else: missing.append(sid)
-    return headline, peak, time, missing
+    return headline, peak, time, partial

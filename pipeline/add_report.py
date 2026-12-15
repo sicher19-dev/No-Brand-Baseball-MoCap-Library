@@ -85,11 +85,14 @@ def compute_metrics(info, q, pitch_ids):
     import metrics as M
     log(f"[2/5] downloading {info['dataFilename']} and computing the report card …")
     data = requests.get(info["dataPath"] + info["dataFilename"] + "?" + q, timeout=180).json()
-    H, P, T, missing = M.compute(data, pitch_ids)
-    if missing:
-        sys.exit("Data file is missing expected metrics: " + ", ".join(missing))
-    log(f"      {len(pitch_ids)} pitches · peak IR vel {H['max_ir_vel']['v']} °/s · max ER {H['max_er']['v']}°")
-    return H, P, T, data
+    H, P, T, partial = M.compute(data, pitch_ids)
+    if all(v is None for v in H.values()):
+        sys.exit("The report's data file has none of the report-card metrics — was the session processed?")
+    ir = H["max_ir_vel"]["v"] if H.get("max_ir_vel") else "—"; er = H["max_er"]["v"] if H.get("max_er") else "—"
+    log(f"      {len(pitch_ids)} pitches · peak IR vel {ir} °/s · max ER {er}°")
+    if partial:
+        log("      NOTE — Qualisys detected the needed event on only some pitches for: " + ", ".join(partial))
+    return H, P, T, data, partial
 
 
 def download_all(info, q, workdir, data):
@@ -177,13 +180,14 @@ def main():
         rep, q = fetch_report(rid)
         info = subject_info(rep)
         log(f"      {info['player']} · {info['hand']}HP · {info['date']} · {len(info['pitches'])} pitches · {len(info['files'])} clips")
-        H, P, T, data = compute_metrics(info, q, info["pitchIds"])
+        H, P, T, data, partial = compute_metrics(info, q, info["pitchIds"])
         rec = {
             "reportId": rid, "player": info["player"], "hand": info["hand"], "date": info["date"],
             "jersey": info["jersey"], "weightKg": info["weightKg"], "team": a.team,
             "videoPrefix": info["videoPrefix"], "pitches": info["pitches"],
             "headline": H, "seqPeak": P, "seqTime": T,
             "note": f"all {len(info['pitchIds'])} pitches included (computed from the report data file)",
+            "partial": partial,
             "addedBy": "add_report pipeline",
         }
         if not a.no_upload:
@@ -208,7 +212,10 @@ def main():
         with open(summary, "a", encoding="utf-8") as f:
             f.write(f"## Added {name} ({a.team}) — report `{rid}`\n\n")
             f.write(f"- {rec['hand']}HP · {rec['date']} · {len(rec['pitches'])} pitches · {action}\n")
-            f.write(f"- Peak shoulder IR velocity {h['max_ir_vel']['v']} °/s · Max ER {h['max_er']['v']}° · Elbow varus {h['elbow_varus_nm']['v']} Nm\n")
+            g = lambda k, u: (str(h[k]['v']) + u) if h.get(k) else "—"
+            f.write(f"- Peak shoulder IR velocity {g('max_ir_vel',' °/s')} · Max ER {g('max_er','°')} · Elbow varus {g('elbow_varus_nm',' Nm')}\n")
+            if rec.get("partial"):
+                f.write(f"- ⚠️ Qualisys detected the needed event on only some pitches for: {', '.join(rec['partial'])} — those values rest on fewer pitches (shown with a pitch count on the card)\n")
             if rec.get("videoBase"):
                 f.write(f"- Clips: {rec['videoBase']}\n")
     log("done.")
