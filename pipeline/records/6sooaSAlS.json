@@ -1,0 +1,14 @@
+{
+ "reportId":"6sooaSAlS","player":"Brodie Benefield","hand":"R","date":"2026-09-04","jersey":"128","weightKg":86.2,
+ "team":"Air Force","sessionNo":2,
+ "videoPrefix":"view-pitch-rh-markerless",
+ "pitches":[
+  {"num":1,"type":"FB","angles":8},{"num":2,"type":"FB","angles":8},{"num":3,"type":"FB/SI","angles":8},
+  {"num":4,"type":"CH","angles":8},{"num":5,"type":"CH","angles":8},{"num":6,"type":"FB","angles":8},
+  {"num":7,"type":"CH","angles":8},{"num":8,"type":"CH","angles":8},{"num":9,"type":"FB","angles":8},
+  {"num":10,"type":"SL/SW","angles":8}
+ ],
+ "headline":{"stride_pct_bh":{"v":90,"sd":2,"u":"%"},"stride_abs_in":{"v":63,"sd":1,"u":"in"},"lead_knee_fs":{"v":49.3,"sd":2.3,"u":"°"},"lead_knee_rel":{"v":49,"sd":3,"u":"°"},"hss_fs":{"v":11.8,"sd":1.1,"u":"°"},"hss_maxer":{"v":-7.4,"sd":1.5,"u":"°"},"max_er":{"v":181.2,"sd":1.1,"u":"°"},"sh_horiz_abd_fs":{"v":-30.3,"sd":3.5,"u":"°"},"sh_abd_rel":{"v":101.8,"sd":1.6,"u":"°"},"max_ir_vel":{"v":3605.8,"sd":69.9,"u":"°/s"},"elbow_fs":{"v":119,"sd":3.5,"u":"°"},"elbow_maxer":{"v":78.5,"sd":4.2,"u":"°"},"elbow_rel":{"v":28.4,"sd":2.5,"u":"°"},"elbow_varus_nm":{"v":120.3,"sd":7.3,"u":"Nm"},"trunk_fwd_rel":{"v":21.5,"sd":3,"u":"°"},"trunk_lat_rel":{"v":10.6,"sd":3.8,"u":"°"},"trunk_rot_fs":{"v":70.9,"sd":3.6,"u":"°"},"pelvis_rot_fs":{"v":57.9,"sd":2.7,"u":"°"}},
+ "seqPeak":{"Pelvis":585,"Trunk":771,"Shoulder":3606,"Arm":3876,"Elbow":1679,"Hand":2777},
+ "seqTime":{"Pelvis":1238,"Trunk":1246,"Shoulder":1350,"Arm":1350,"Elbow":1329,"Hand":1345}
+}

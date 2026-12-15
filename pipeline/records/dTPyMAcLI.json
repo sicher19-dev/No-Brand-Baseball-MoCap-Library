@@ -1,0 +1,9 @@
+{
+ "reportId":"dTPyMAcLI","player":"Marcus Downing","hand":"R","date":"2026-09-04","jersey":"108","weightKg":86.2,
+ "team":"Air Force",
+ "videoPrefix":"view-pitch-rh-markerless",
+ "pitches":[{"num":1,"type":"FB","angles":8},{"num":2,"type":"SL","angles":8},{"num":3,"type":"FB","angles":8},{"num":4,"type":"SL","angles":8},{"num":5,"type":"FB","angles":8},{"num":6,"type":"SL","angles":8},{"num":7,"type":"FB","angles":8},{"num":8,"type":"FB","angles":8},{"num":9,"type":"FB (PITCH OUT)","angles":8}],
+ "headline":{"stride_pct_bh":{"v":84,"sd":0,"u":"%"},"stride_abs_in":{"v":63,"sd":0,"u":"in"},"lead_knee_fs":{"v":74.7,"sd":2.1,"u":"°"},"lead_knee_rel":{"v":80.3,"sd":3.2,"u":"°"},"hss_fs":{"v":1.7,"sd":2.2,"u":"°"},"hss_maxer":{"v":-5.9,"sd":1.4,"u":"°"},"max_er":{"v":178.9,"sd":1.3,"u":"°"},"sh_horiz_abd_fs":{"v":-22.9,"sd":3.9,"u":"°"},"sh_abd_rel":{"v":87.8,"sd":1.7,"u":"°"},"max_ir_vel":{"v":3632.1,"sd":67.8,"u":"°/s"},"elbow_fs":{"v":132.2,"sd":2.6,"u":"°"},"elbow_maxer":{"v":100.3,"sd":1.9,"u":"°"},"elbow_rel":{"v":35.2,"sd":0.8,"u":"°"},"elbow_varus_nm":{"v":147.4,"sd":4.5,"u":"Nm"},"trunk_fwd_rel":{"v":20.3,"sd":1.3,"u":"°"},"trunk_lat_rel":{"v":28.7,"sd":3.1,"u":"°"},"trunk_rot_fs":{"v":38.9,"sd":5,"u":"°"},"pelvis_rot_fs":{"v":39,"sd":3.3,"u":"°"}},
+ "seqPeak":{"Pelvis":612,"Trunk":865,"Shoulder":3632,"Arm":3913,"Elbow":1709,"Hand":2841},
+ "seqTime":{"Pelvis":1242,"Trunk":1272,"Shoulder":1353,"Arm":1353,"Elbow":1332,"Hand":1354}
+}

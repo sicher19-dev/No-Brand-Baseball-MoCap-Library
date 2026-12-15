@@ -1,0 +1,9 @@
+{
+ "reportId":"smrtw7gHd","player":"Bowen Brantingham","hand":"R","date":"2026-09-03","jersey":"101","weightKg":97.5,
+ "team":"Air Force",
+ "videoPrefix":"view-pitch-rh-markerless",
+ "pitches":[{"num":1,"type":"FB","angles":8},{"num":2,"type":"FB","angles":8},{"num":3,"type":"FB","angles":8},{"num":4,"type":"FB","angles":8},{"num":5,"type":"FB","angles":8},{"num":6,"type":"FB","angles":8},{"num":7,"type":"FB","angles":8},{"num":8,"type":"FB","angles":8},{"num":9,"type":"FB","angles":8},{"num":10,"type":"FB","angles":8},{"num":11,"type":"FB","angles":8},{"num":12,"type":"FB","angles":8},{"num":13,"type":"FB","angles":8},{"num":14,"type":"FB","angles":8},{"num":15,"type":"FB","angles":8},{"num":16,"type":"FB","angles":8},{"num":17,"type":"CH","angles":8},{"num":18,"type":"CH","angles":8}],
+ "headline":{"stride_pct_bh":{"v":74,"sd":2,"u":"%"},"stride_abs_in":{"v":57,"sd":1,"u":"in"},"lead_knee_fs":{"v":50.4,"sd":1.2,"u":"°"},"lead_knee_rel":{"v":50.9,"sd":3.3,"u":"°"},"hss_fs":{"v":6.4,"sd":1.7,"u":"°"},"hss_maxer":{"v":-14.5,"sd":1.5,"u":"°"},"max_er":{"v":169,"sd":1.6,"u":"°"},"sh_horiz_abd_fs":{"v":-37.5,"sd":2.2,"u":"°"},"sh_abd_rel":{"v":90.7,"sd":17.8,"u":"°"},"max_ir_vel":{"v":3437.8,"sd":830.3,"u":"°/s"},"elbow_fs":{"v":92.6,"sd":2,"u":"°"},"elbow_maxer":{"v":77.6,"sd":2.3,"u":"°"},"elbow_rel":{"v":30.8,"sd":17.7,"u":"°"},"elbow_varus_nm":{"v":133.6,"sd":10.7,"u":"Nm"},"trunk_fwd_rel":{"v":13,"sd":4,"u":"°"},"trunk_lat_rel":{"v":12.6,"sd":4.5,"u":"°"},"trunk_rot_fs":{"v":60.3,"sd":2.9,"u":"°"},"pelvis_rot_fs":{"v":54.1,"sd":2.2,"u":"°"}},
+ "seqPeak":{"Pelvis":450,"Trunk":808,"Shoulder":3633,"Arm":3821,"Elbow":1780,"Hand":2805},
+ "seqTime":{"Pelvis":1364,"Trunk":1378,"Shoulder":1466,"Arm":1466,"Elbow":1444,"Hand":1460}
+}

@@ -1,0 +1,9 @@
+{
+ "reportId":"SdszsSwkR","player":"Charlie Russell","hand":"R","date":"2026-09-04","jersey":"103","weightKg":93,
+ "team":"Air Force",
+ "videoPrefix":"view-pitch-rh-markerless",
+ "pitches":[{"num":1,"type":"FB","angles":8},{"num":2,"type":"FB","angles":8},{"num":3,"type":"FB","angles":8},{"num":4,"type":"FB","angles":8},{"num":5,"type":"FB","angles":8},{"num":6,"type":"FB","angles":8},{"num":7,"type":"SP","angles":8},{"num":8,"type":"SP","angles":8},{"num":9,"type":"FB","angles":8},{"num":10,"type":"SP","angles":8},{"num":11,"type":"SP","angles":8},{"num":12,"type":"FB","angles":8},{"num":13,"type":"SL","angles":8}],
+ "headline":{"stride_pct_bh":{"v":77,"sd":2,"u":"%"},"stride_abs_in":{"v":59,"sd":1,"u":"in"},"lead_knee_fs":{"v":51.4,"sd":1.5,"u":"°"},"lead_knee_rel":{"v":53.4,"sd":1.5,"u":"°"},"hss_fs":{"v":14.7,"sd":1.7,"u":"°"},"hss_maxer":{"v":3,"sd":1.5,"u":"°"},"max_er":{"v":187.9,"sd":1.3,"u":"°"},"sh_horiz_abd_fs":{"v":-36.5,"sd":1.7,"u":"°"},"sh_abd_rel":{"v":104.5,"sd":1,"u":"°"},"max_ir_vel":{"v":4148.9,"sd":142.7,"u":"°/s"},"elbow_fs":{"v":115.5,"sd":1.4,"u":"°"},"elbow_maxer":{"v":103.6,"sd":2.1,"u":"°"},"elbow_rel":{"v":34.8,"sd":1.6,"u":"°"},"elbow_varus_nm":{"v":122.2,"sd":7.8,"u":"Nm"},"trunk_fwd_rel":{"v":26.6,"sd":1.3,"u":"°"},"trunk_lat_rel":{"v":35.7,"sd":1.8,"u":"°"},"trunk_rot_fs":{"v":55.8,"sd":3.5,"u":"°"},"pelvis_rot_fs":{"v":42.5,"sd":2.1,"u":"°"}},
+ "seqPeak":{"Pelvis":489,"Trunk":769,"Shoulder":4149,"Arm":4356,"Elbow":2029,"Hand":2951},
+ "seqTime":{"Pelvis":988,"Trunk":1035,"Shoulder":1111,"Arm":1111,"Elbow":1088,"Hand":1106}
+}
