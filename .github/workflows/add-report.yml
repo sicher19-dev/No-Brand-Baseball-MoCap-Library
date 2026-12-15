@@ -1,0 +1,96 @@
+name: Add MoCap report
+# Triggered by the "Add report" button on the library (via the relay → repository_dispatch),
+# or by hand from the Actions tab (workflow_dispatch).
+on:
+  repository_dispatch:
+    types: [add-report]
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "Qualisys report link (https://report.qualisys.com/r/<id>/details)"
+        required: true
+      team:
+        description: "Team group (e.g. Pro Arms, Air Force)"
+        required: true
+        default: "Pro Arms"
+      name:
+        description: "Player name override (blank = name on the report)"
+        required: false
+        default: ""
+      label:
+        description: "Session tag shown on the session tab (optional)"
+        required: false
+        default: ""
+      force:
+        description: "Re-pull a report that is already in the library (re-computes metrics, re-uploads clips)"
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: add-report
+  cancel-in-progress: false
+
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve inputs
+        id: in
+        env:
+          P_URL:   ${{ github.event.client_payload.url   || github.event.inputs.url }}
+          P_TEAM:  ${{ github.event.client_payload.team  || github.event.inputs.team }}
+          P_NAME:  ${{ github.event.client_payload.name  || github.event.inputs.name }}
+          P_LABEL: ${{ github.event.client_payload.label || github.event.inputs.label }}
+          P_FORCE: ${{ github.event.inputs.force == 'true' && '--force' || '' }}
+        run: |
+          echo "force=$P_FORCE" >> "$GITHUB_OUTPUT"
+          echo "url=$P_URL"     >> "$GITHUB_OUTPUT"
+          echo "team=$P_TEAM"   >> "$GITHUB_OUTPUT"
+          echo "name=$P_NAME"   >> "$GITHUB_OUTPUT"
+          echo "label=$P_LABEL" >> "$GITHUB_OUTPUT"
+          echo "Adding: $P_URL → $P_TEAM ${P_NAME:+($P_NAME)} ${P_LABEL:+[$P_LABEL]}"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install pipeline deps
+        run: |
+          pip install -q -r pipeline/requirements.txt
+
+      - name: Extract, download, upload clips, rebuild
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python pipeline/add_report.py "${{ steps.in.outputs.url }}" \
+            --team "${{ steps.in.outputs.team }}" \
+            --name "${{ steps.in.outputs.name }}" \
+            --label "${{ steps.in.outputs.label }}" ${{ steps.in.outputs.force }}
+
+      - name: Commit record + data.js
+        run: |
+          git config user.name "No Brand MoCap bot"
+          git config user.email "mocap-bot@users.noreply.github.com"
+          git add pipeline/records pipeline/roster.json data.js
+          if git diff --cached --quiet; then echo "nothing new to commit"; exit 0; fi
+          git commit -m "Add MoCap report: ${{ steps.in.outputs.team }} / ${{ steps.in.outputs.name || 'from report' }}"
+          for i in 1 2 3; do git push && break || { git pull --rebase; sleep 3; }; done
+
+      # Deploy right here: pushes made with GITHUB_TOKEN don't trigger pages.yml on their own.
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: "."
+      - id: deployment
+        uses: actions/deploy-pages@v4
