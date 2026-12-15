@@ -32,16 +32,13 @@ permissions:
   pages: write
   id-token: write
 
-concurrency:
-  group: add-report
-  cancel-in-progress: false
+# No concurrency group on the "add" job on purpose: GitHub keeps only one *queued* run per
+# group and cancels the rest, which silently dropped submissions when coaches added several
+# reports in a row. Runs now go in parallel and the commit step resolves the race itself.
 
 jobs:
   add:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
 
@@ -54,11 +51,12 @@ jobs:
           P_LABEL: ${{ github.event.client_payload.label || github.event.inputs.label }}
           P_FORCE: ${{ github.event.inputs.force == 'true' && '--force' || '' }}
         run: |
-          echo "force=$P_FORCE" >> "$GITHUB_OUTPUT"
           echo "url=$P_URL"     >> "$GITHUB_OUTPUT"
           echo "team=$P_TEAM"   >> "$GITHUB_OUTPUT"
           echo "name=$P_NAME"   >> "$GITHUB_OUTPUT"
           echo "label=$P_LABEL" >> "$GITHUB_OUTPUT"
+          echo "force=$P_FORCE" >> "$GITHUB_OUTPUT"
+          echo "rid=$(echo "$P_URL" | sed -E 's#.*/r/([A-Za-z0-9_-]+).*#\1#')" >> "$GITHUB_OUTPUT"
           echo "Adding: $P_URL → $P_TEAM ${P_NAME:+($P_NAME)} ${P_LABEL:+[$P_LABEL]}"
 
       - uses: actions/setup-python@v5
@@ -66,8 +64,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install pipeline deps
-        run: |
-          pip install -q -r pipeline/requirements.txt
+        run: pip install -q -r pipeline/requirements.txt
 
       - name: Extract, download, upload clips, rebuild
         env:
@@ -78,19 +75,59 @@ jobs:
             --name "${{ steps.in.outputs.name }}" \
             --label "${{ steps.in.outputs.label }}" ${{ steps.in.outputs.force }}
 
-      - name: Commit record + data.js
+      - name: Commit record + roster + data.js (race-safe)
+        env:
+          RID: ${{ steps.in.outputs.rid }}
         run: |
           git config user.name "No Brand MoCap bot"
           git config user.email "mocap-bot@users.noreply.github.com"
-          git add pipeline/records pipeline/roster.json data.js
-          if git diff --cached --quiet; then echo "nothing new to commit"; exit 0; fi
-          git commit -m "Add MoCap report: ${{ steps.in.outputs.team }} / ${{ steps.in.outputs.name || 'from report' }}"
-          for i in 1 2 3; do git push && break || { git pull --rebase; sleep 3; }; done
+          cp "pipeline/records/$RID.json" "/tmp/$RID.json"
+          for i in 1 2 3 4 5 6 7 8; do
+            # start from whatever main is *now* (other submissions may have landed meanwhile),
+            # put our record back, re-apply the roster entry and rebuild data.js on top of it
+            git fetch -q origin main
+            git reset -q --hard origin/main
+            cp "/tmp/$RID.json" "pipeline/records/$RID.json"
+            python pipeline/add_report.py "${{ steps.in.outputs.url }}" \
+              --team "${{ steps.in.outputs.team }}" \
+              --name "${{ steps.in.outputs.name }}" \
+              --label "${{ steps.in.outputs.label }}" --no-upload
+            git add pipeline/records pipeline/roster.json data.js
+            if git diff --cached --quiet; then echo "already on main — nothing to commit"; exit 0; fi
+            git commit -q -m "Add MoCap report: ${{ steps.in.outputs.team }} / ${{ steps.in.outputs.name || 'from report' }}"
+            if git push -q origin HEAD:main; then echo "pushed on attempt $i"; exit 0; fi
+            echo "push raced with another submission — retrying ($i)"; sleep $((RANDOM % 8 + 3))
+          done
+          echo "could not push after 8 attempts"; exit 1
 
-      # Deploy right here: pushes made with GITHUB_TOKEN don't trigger pages.yml on their own.
+  # Deploy is its own job so a flaky deploy never loses a commit, and so parallel adds
+  # collapse into one deploy of the latest main.
+  deploy:
+    needs: add
+    if: always()
+    runs-on: ubuntu-latest
+    concurrency:
+      group: pages
+      cancel-in-progress: true
+    environment:
+      name: github-pages
+      url: ${{ steps.d1.outputs.page_url || steps.d2.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: "."
-      - id: deployment
+      - name: Let the artifact register
+        run: sleep 15
+      - id: d1
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - name: Wait before retrying deploy
+        if: steps.d1.outcome == 'failure'
+        run: sleep 45
+      - id: d2
+        if: steps.d1.outcome == 'failure'
         uses: actions/deploy-pages@v4
