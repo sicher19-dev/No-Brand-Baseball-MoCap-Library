@@ -50,7 +50,8 @@ def session_obj(rid, r, labels):
     hosted = bool(r.get("videoBase"))
     for p in pitches:
         n = int(p.get("angles", 8))
-        p["angleList"] = list(range(1, n + 1)) if hosted else ([a for a in REPO_ANGLES if a <= n] or [1])
+        missing = set(p.get("missing", []))
+        p["angleList"] = [a for a in (range(1, n + 1) if hosted else REPO_ANGLES) if a <= n and a not in missing] or [1]
     s = {
         "reportId": rid,
         "date": r.get("date"),

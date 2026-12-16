@@ -96,28 +96,34 @@ def compute_metrics(info, q, pitch_ids):
 
 
 def download_all(info, q, workdir, data):
+    """Download every clip. A clip that Qualisys serves empty/broken (it happens — one dead
+    camera angle) is skipped and reported, not fatal; only a session with no good clips aborts."""
     log(f"[3/5] downloading {len(info['files'])} clips …")
-    got, bad = [], []
+    got, skipped = [], []
     dpath = os.path.join(workdir, info["dataFilename"])
     with open(dpath, "w", encoding="utf-8") as f:
         json.dump(data, f)
     got.append(dpath)
     for name in info["files"]:
         dst = os.path.join(workdir, name)
-        with requests.get(info["dataPath"] + name + "?" + q, stream=True, timeout=120) as r:
-            if r.status_code != 200:
-                bad.append(f"{name} ({r.status_code})"); continue
-            with open(dst, "wb") as f:
-                shutil.copyfileobj(r.raw, f)
+        try:
+            with requests.get(info["dataPath"] + name + "?" + q, stream=True, timeout=120) as r:
+                if r.status_code != 200:
+                    skipped.append(f"{name} (HTTP {r.status_code})"); continue
+                with open(dst, "wb") as f:
+                    shutil.copyfileobj(r.raw, f)
+        except Exception as e:
+            skipped.append(f"{name} ({type(e).__name__})"); continue
         if os.path.getsize(dst) < 1000:
-            bad.append(f"{name} (tiny)")
+            skipped.append(f"{name} (empty file on Qualisys, {os.path.getsize(dst)} bytes)")
+            os.remove(dst)
         else:
             got.append(dst)
-    if bad:
-        sys.exit("Download problems: " + ", ".join(bad[:10]))
+    if len(got) <= 1:
+        sys.exit("No usable clips could be downloaded: " + ", ".join(skipped[:5]))
     mb = sum(os.path.getsize(x) for x in got) / 1e6
-    log(f"      {len(got)} files, {mb:.0f} MB")
-    return got
+    log(f"      {len(got) - 1} clips, {mb:.0f} MB" + (f" — skipped {len(skipped)}: " + ", ".join(skipped) if skipped else ""))
+    return got, skipped
 
 
 def upload_release(rid, info, files):
@@ -203,8 +209,17 @@ def main():
         }
         if not a.no_upload:
             work = tempfile.mkdtemp(prefix="nbclips_")
-            files = download_all(info, q, work, data)
+            files, skipped = download_all(info, q, work, data)
             rec["videoBase"] = upload_release(rid, info, files)
+            # drop dead angles from the pitch list so the page never offers a clip that isn't there
+            for sk in skipped:
+                m = re.search(r"-(\d+)-(\d+)\.mp4", sk)
+                if m:
+                    for pit in rec["pitches"]:
+                        if pit["num"] == int(m.group(1)):
+                            pit.setdefault("missing", []).append(int(m.group(2)))
+            if skipped:
+                rec["skippedClips"] = skipped
             shutil.rmtree(work, ignore_errors=True)
         else:
             log("[3/5] [4/5] skipped (--no-upload)")
@@ -225,6 +240,8 @@ def main():
             f.write(f"- {rec['hand']}HP · {rec['date']} · {len(rec['pitches'])} pitches · {action}\n")
             g = lambda k, u: (str(h[k]['v']) + u) if h.get(k) else "—"
             f.write(f"- Peak shoulder IR velocity {g('max_ir_vel',' °/s')} · Max ER {g('max_er','°')} · Elbow varus {g('elbow_varus_nm',' Nm')}\n")
+            if rec.get("skippedClips"):
+                f.write(f"- ⚠️ {len(rec['skippedClips'])} clip(s) were empty on Qualisys and were skipped: {', '.join(rec['skippedClips'])}\n")
             if rec.get("partial"):
                 f.write(f"- ⚠️ Qualisys detected the needed event on only some pitches for: {', '.join(rec['partial'])} — those values rest on fewer pitches (shown with a pitch count on the card)\n")
             if rec.get("videoBase"):
